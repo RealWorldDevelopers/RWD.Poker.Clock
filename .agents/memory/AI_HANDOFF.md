@@ -4,7 +4,7 @@
 Prepare `RWD.Poker.Clock` for production readiness by planning and implementing application security and defining production deployment options.
 
 ## Current Status
-The MVP application is fully implemented, verified, and operational. All core features (pure wall-clock timing engine, customizable levels and chip sets, local persistence, Web Audio, Screen Wake Lock, distance-legible kiosk UI, and full offline PWA support) are in place with 17 passing Vitest tests and top Lighthouse audit scores (99/94/100/100). The user has completed the current work session.
+The MVP application is fully implemented, verified, and operational. All core features (pure wall-clock timing engine, customizable levels and chip sets, local persistence, Web Audio, Screen Wake Lock, distance-legible kiosk UI, and full offline PWA support) are in place with 17 passing Vitest tests and top Lighthouse audit scores (99/94/100/100). The `.agents/` migration to the `rwd-ai-stack` plugin (`1.0.0`) is complete in the working tree (uncommitted).
 
 ## Active Tasks
 | Task | Status | Notes |
@@ -12,6 +12,7 @@ The MVP application is fully implemented, verified, and operational. All core fe
 | Fix sound not working in between blinds | Pending | Investigate and fix audio chime not playing during blind level transitions |
 | Plan and implement security for app | Pending | CSP meta/headers, imported JSON sanitization, storage hygiene, threat model |
 | Plan deployment options | Pending | Evaluate GitHub Pages, Cloudflare Pages, Netlify, custom domain, PWA hosting |
+| Migrate `.agents/` to use the `rwd-ai-stack` Antigravity plugin | Complete | Removed unmodified/outdated `.agents/{skills,standards,templates,examples}` and `.agents/README.md` copies; updated `AGENTS.md` to reference `rwd-ai-stack` plugin standards; kept `AGENTS.md`, `.agents/memory/*`, and `.github/pull_request_template.md` |
 | Core MVP Scaffolding & Tooling | Complete | React 19 + TypeScript + Vite + Tailwind CSS v4 + Makefile |
 | Domain Models & Timer Engine | Complete | Drift-free wall-clock arithmetic with 10 unit tests |
 | IndexedDB Storage & JSON Import/Export | Complete | Dexie.js persistence with schema validation and 6 unit tests |
@@ -22,6 +23,10 @@ The MVP application is fully implemented, verified, and operational. All core fe
 | Developer & User Documentation | Complete | Comprehensive README developer guide, in-app HelpModal, PWA install workflows |
 
 ## Recent Progress
+- Migrated `.agents/` to the `rwd-ai-stack` Antigravity plugin (`1.0.0`):
+  - Diffed `.agents/{skills,standards,templates,examples}` against the plugin and confirmed zero tailored project overrides.
+  - Removed redundant framework copies (`.agents/skills/`, `.agents/standards/`, `.agents/templates/`, `.agents/examples/`, `.agents/README.md`) so plugin skills are no longer shadowed.
+  - Updated [`AGENTS.md`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/AGENTS.md) to reference the `rwd-ai-stack` plugin standards while preserving project-specific rules and `.agents/memory/*` paths.
 - Implemented user-requested UI and audio sizing adjustments:
   1. Enlarged the next level and break preview card with larger typography and padding ([`NextLevelPreview.tsx`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/components/clock/NextLevelPreview.tsx)).
   2. Enlarged the top menu / header bar with larger title typography, level badges, bigger button targets, and larger action icons ([`App.tsx`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/App.tsx)).
@@ -43,9 +48,13 @@ The MVP application is fully implemented, verified, and operational. All core fe
 
 ## Immediate Next Action
 On the next visit, pick up with:
-1. **Plan & Implement Application Security:**
+1. **Verify & Commit Plugin Migration:**
+   - Confirm `rwd-ai-stack` plugin skills load cleanly in the new `agy` session without `.agents/skills/` shadowing, then commit the `.agents/` migration (`AGENTS.md`, `.agents/memory/AI_HANDOFF.md`, and deleted framework copies).
+2. **Fix sound not working in between blinds:**
+   - Investigate and fix the audio chime not playing during blind level transitions.
+3. **Plan & Implement Application Security:**
    - Define Content Security Policy (CSP) for the standalone PWA.
    - Review and strengthen input sanitization on JSON import and user text inputs.
    - Assess client-side storage security and offline threat model.
-2. **Plan Deployment Options:**
+4. **Plan Deployment Options:**
    - Define deployment strategies, target hosting platforms (e.g., GitHub Pages, Cloudflare Pages, Netlify, AWS S3/CloudFront), base path configuration, and automated build/release pipelines.
