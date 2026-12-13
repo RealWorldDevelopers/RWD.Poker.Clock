@@ -9,9 +9,11 @@ The MVP application is fully implemented, verified, and operational. All core fe
 ## Active Tasks
 | Task | Status | Notes |
 | :--- | :--- | :--- |
-| Fix sound not working in between blinds | Pending | Investigate and fix audio chime not playing during blind level transitions |
+| Fix sound not working in between blinds | Complete | Unlocked Web Audio on user gestures, awaited `resume()` before tone scheduling, and removed `setTimeout` for the double chime |
 | Plan and implement security for app | Pending | CSP meta/headers, imported JSON sanitization, storage hygiene, threat model |
 | Plan deployment options | Pending | Evaluate GitHub Pages, Cloudflare Pages, Netlify, custom domain, PWA hosting |
+| Build a CI/CD plan | Pending | GitHub Actions to test, lint, and publish with quality gates and versioning |
+| Run Lighthouse audit and optimize | Pending | Run app against Lighthouse and adjust for best reasonable scores |
 | Migrate `.agents/` to use the `rwd-ai-stack` Antigravity plugin | Complete | Removed unmodified/outdated `.agents/{skills,standards,templates,examples}` and `.agents/README.md` copies; updated `AGENTS.md` to reference `rwd-ai-stack` plugin standards; kept `AGENTS.md`, `.agents/memory/*`, and `.github/pull_request_template.md` |
 | Core MVP Scaffolding & Tooling | Complete | React 19 + TypeScript + Vite + Tailwind CSS v4 + Makefile |
 | Domain Models & Timer Engine | Complete | Drift-free wall-clock arithmetic with 10 unit tests |
@@ -27,6 +29,7 @@ The MVP application is fully implemented, verified, and operational. All core fe
   - Diffed `.agents/{skills,standards,templates,examples}` against the plugin and confirmed zero tailored project overrides.
   - Removed redundant framework copies (`.agents/skills/`, `.agents/standards/`, `.agents/templates/`, `.agents/examples/`, `.agents/README.md`) so plugin skills are no longer shadowed.
   - Updated [`AGENTS.md`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/AGENTS.md) to reference the `rwd-ai-stack` plugin standards while preserving project-specific rules and `.agents/memory/*` paths.
+  - Committed on `chore/agents-plugin-migration` (`67913d6`), pushed to `origin`, and opened PR #10.
 - Implemented user-requested UI and audio sizing adjustments:
   1. Enlarged the next level and break preview card with larger typography and padding ([`NextLevelPreview.tsx`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/components/clock/NextLevelPreview.tsx)).
   2. Enlarged the top menu / header bar with larger title typography, level badges, bigger button targets, and larger action icons ([`App.tsx`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/App.tsx)).
@@ -48,13 +51,13 @@ The MVP application is fully implemented, verified, and operational. All core fe
 
 ## Immediate Next Action
 On the next visit, pick up with:
-1. **Verify & Commit Plugin Migration:**
-   - Confirm `rwd-ai-stack` plugin skills load cleanly in the new `agy` session without `.agents/skills/` shadowing, then commit the `.agents/` migration (`AGENTS.md`, `.agents/memory/AI_HANDOFF.md`, and deleted framework copies).
-2. **Fix sound not working in between blinds:**
-   - Investigate and fix the audio chime not playing during blind level transitions.
-3. **Plan & Implement Application Security:**
+1. **Plan & Implement Application Security:**
    - Define Content Security Policy (CSP) for the standalone PWA.
    - Review and strengthen input sanitization on JSON import and user text inputs.
    - Assess client-side storage security and offline threat model.
-4. **Plan Deployment Options:**
+2. **Plan Deployment Options:**
    - Define deployment strategies, target hosting platforms (e.g., GitHub Pages, Cloudflare Pages, Netlify, AWS S3/CloudFront), base path configuration, and automated build/release pipelines.
+3. **Build a CI/CD Plan:**
+   - Define GitHub Actions workflows to test, lint, and publish, including quality/approval gates and automated versioning.
+4. **Run Lighthouse Audit & Optimize:**
+   - Run the app against Lighthouse and adjust for the best reasonable scores across Performance, Accessibility, Best Practices, and SEO.
