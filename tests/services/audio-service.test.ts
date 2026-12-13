@@ -72,6 +72,14 @@ function createMockAudioContext(initialState: AudioContextState = 'running') {
   };
 }
 
+function stubAudioWindow(mock: ReturnType<typeof createMockAudioContext>): void {
+  vi.stubGlobal('window', {
+    AudioContext: vi.fn(function () {
+      return mock.ctx;
+    }),
+  });
+}
+
 describe('AudioService', () => {
   beforeEach(() => {
     vi.stubGlobal('localStorage', {
@@ -86,9 +94,7 @@ describe('AudioService', () => {
 
   it('unlocks a suspended AudioContext and plays a silent buffer', () => {
     const mock = createMockAudioContext('suspended');
-    vi.stubGlobal('window', {
-      AudioContext: vi.fn(() => mock.ctx),
-    });
+    stubAudioWindow(mock);
 
     const service = new AudioService();
     service.unlock();
@@ -99,9 +105,7 @@ describe('AudioService', () => {
 
   it('schedules both blind-advance chime notes on Web Audio time without setTimeout', () => {
     const mock = createMockAudioContext('running');
-    vi.stubGlobal('window', {
-      AudioContext: vi.fn(() => mock.ctx),
-    });
+    stubAudioWindow(mock);
 
     const service = new AudioService();
     service.playLevelAdvanceAlert();
@@ -123,9 +127,7 @@ describe('AudioService', () => {
 
   it('resumes a suspended AudioContext before scheduling tones', async () => {
     const mock = createMockAudioContext('suspended');
-    vi.stubGlobal('window', {
-      AudioContext: vi.fn(() => mock.ctx),
-    });
+    stubAudioWindow(mock);
 
     const service = new AudioService();
     service.playLevelAdvanceAlert();
@@ -138,9 +140,7 @@ describe('AudioService', () => {
 
   it('does not play tones when muted and unlocks when unmuted', () => {
     const mock = createMockAudioContext('suspended');
-    vi.stubGlobal('window', {
-      AudioContext: vi.fn(() => mock.ctx),
-    });
+    stubAudioWindow(mock);
 
     const service = new AudioService();
     service.setMuted(true);
