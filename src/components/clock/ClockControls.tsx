@@ -46,7 +46,7 @@ export function ClockControls({
         onClick={() => onAdjustSeconds(-60)}
         className="flex items-center gap-1 rounded-xl bg-slate-800/80 px-3 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition-all active:scale-95 shadow-md border border-slate-700"
         title="Subtract 1 minute"
-        aria-label="Subtract 1 minute"
+        aria-label="Subtract 1m"
       >
         <Minus className="h-4 w-4" />
         <span>1m</span>
@@ -61,7 +61,7 @@ export function ClockControls({
             : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/20'
         }`}
         title="Play / Pause (Spacebar)"
-        aria-label={isRunning ? 'Pause clock' : 'Start clock'}
+        aria-label={isRunning ? 'Pause clock' : 'Play — Start clock'}
       >
         {isRunning ? (
           <>
@@ -81,7 +81,7 @@ export function ClockControls({
         onClick={() => onAdjustSeconds(60)}
         className="flex items-center gap-1 rounded-xl bg-slate-800/80 px-3 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition-all active:scale-95 shadow-md border border-slate-700"
         title="Add 1 minute"
-        aria-label="Add 1 minute"
+        aria-label="Add 1m"
       >
         <Plus className="h-4 w-4" />
         <span>1m</span>

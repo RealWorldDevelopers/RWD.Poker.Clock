@@ -4,16 +4,18 @@
 Prepare `RWD.Poker.Clock` for production readiness by planning and implementing application security and defining production deployment options.
 
 ## Current Status
-The MVP application is fully implemented, verified, and operational. All core features (pure wall-clock timing engine, customizable levels and chip sets, local persistence, Web Audio, Screen Wake Lock, distance-legible kiosk UI, and full offline PWA support) are in place with 17 passing Vitest tests and top Lighthouse audit scores (99/94/100/100). The `.agents/` migration to the `rwd-ai-stack` plugin (`1.0.0`) is complete in the working tree (uncommitted).
+The MVP application is fully implemented, verified, and operational. All core features (pure wall-clock timing engine, customizable levels and chip sets, local persistence, Web Audio, Screen Wake Lock, distance-legible kiosk UI, and full offline PWA support) are in place with 21 passing Vitest tests and Lighthouse audit scores of 97/100/100/100. Both the `rwd-ai-stack` plugin migration (PR #10) and the blind-transition sound fix (PR #11) are merged to `main`; Lighthouse optimizations are ready on `perf/lighthouse-optimizations`.
 
 ## Active Tasks
 | Task | Status | Notes |
 | :--- | :--- | :--- |
 | Fix sound not working in between blinds | Complete | Unlocked Web Audio on user gestures, awaited `resume()` before tone scheduling, and removed `setTimeout` for the double chime |
-| Plan and implement security for app | Pending | CSP meta/headers, imported JSON sanitization, storage hygiene, threat model |
+| Plan and implement security for app | Pending | CSP meta/headers, imported JSON sanitization, storage hygiene, threat model, Lighthouse retest |
 | Plan deployment options | Pending | Evaluate GitHub Pages, Cloudflare Pages, Netlify, custom domain, PWA hosting |
-| Build a CI/CD plan | Pending | GitHub Actions to test, lint, and publish with quality gates and versioning |
-| Run Lighthouse audit and optimize | Pending | Run app against Lighthouse and adjust for best reasonable scores |
+| Build a CI/CD plan | Pending | Move repo to `realworlddevelopers` org first, then GitHub Actions to test, lint, and publish with quality gates and versioning |
+| Run Lighthouse audit and optimize | Complete | Achieved 97 Performance, 100 Accessibility, 100 Best Practices, 100 SEO |
+| Add licensing files that fit in GitHub schema | Pending | Add standard `LICENSE` and `package.json` license metadata recognized by GitHub |
+| Set up repo for open source contribution | Pending | Add `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and issue templates |
 | Migrate `.agents/` to use the `rwd-ai-stack` Antigravity plugin | Complete | Removed unmodified/outdated `.agents/{skills,standards,templates,examples}` and `.agents/README.md` copies; updated `AGENTS.md` to reference `rwd-ai-stack` plugin standards; kept `AGENTS.md`, `.agents/memory/*`, and `.github/pull_request_template.md` |
 | Core MVP Scaffolding & Tooling | Complete | React 19 + TypeScript + Vite + Tailwind CSS v4 + Makefile |
 | Domain Models & Timer Engine | Complete | Drift-free wall-clock arithmetic with 10 unit tests |
@@ -25,7 +27,13 @@ The MVP application is fully implemented, verified, and operational. All core fe
 | Developer & User Documentation | Complete | Comprehensive README developer guide, in-app HelpModal, PWA install workflows |
 
 ## Recent Progress
-- Migrated `.agents/` to the `rwd-ai-stack` Antigravity plugin (`1.0.0`):
+- Optimized Lighthouse Performance (`81` → `97`) and Accessibility (`95` → `100`):
+  - Lazy-loaded all five modal dialogs (`StructureEditorModal`, `ChipConfigModal`, `SettingsModal`, `ImportExportModal`, `HelpModal`) with `React.lazy()` and `<Suspense>` in [`App.tsx`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/App.tsx).
+  - Updated green chip hex to `#047857` in [`default-chips.ts`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/domain/presets/default-chips.ts) for WCAG AA contrast.
+  - Aligned button `aria-label` values with visible labels in [`ClockControls.tsx`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/components/clock/ClockControls.tsx).
+- Fixed blind transition audio chimes (PR #11):
+  - Unlocked Web Audio on user gestures, awaited `AudioContext.resume()` when suspended, and scheduled both chime notes via Web Audio `currentTime` in [`audio-service.ts`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/services/audio-service.ts) and [`use-tournament-timer.ts`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/hooks/use-tournament-timer.ts) with 4 new unit tests.
+- Migrated `.agents/` to the `rwd-ai-stack` Antigravity plugin (`1.0.0`, PR #10):
   - Diffed `.agents/{skills,standards,templates,examples}` against the plugin and confirmed zero tailored project overrides.
   - Removed redundant framework copies (`.agents/skills/`, `.agents/standards/`, `.agents/templates/`, `.agents/examples/`, `.agents/README.md`) so plugin skills are no longer shadowed.
   - Updated [`AGENTS.md`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/AGENTS.md) to reference the `rwd-ai-stack` plugin standards while preserving project-specific rules and `.agents/memory/*` paths.
@@ -55,9 +63,13 @@ On the next visit, pick up with:
    - Define Content Security Policy (CSP) for the standalone PWA.
    - Review and strengthen input sanitization on JSON import and user text inputs.
    - Assess client-side storage security and offline threat model.
+   - Run a Lighthouse test and adjust for any changes caused by security.
 2. **Plan Deployment Options:**
    - Define deployment strategies, target hosting platforms (e.g., GitHub Pages, Cloudflare Pages, Netlify, AWS S3/CloudFront), base path configuration, and automated build/release pipelines.
 3. **Build a CI/CD Plan:**
+   - Move the repository to the `realworlddevelopers` GitHub organization before starting a pipeline.
    - Define GitHub Actions workflows to test, lint, and publish, including quality/approval gates and automated versioning.
-4. **Run Lighthouse Audit & Optimize:**
-   - Run the app against Lighthouse and adjust for the best reasonable scores across Performance, Accessibility, Best Practices, and SEO.
+4. **Add Licensing Files (GitHub Schema):**
+   - Add standard `LICENSE` (and `package.json` license metadata) recognized by GitHub's license detection schema.
+5. **Set Up Repo for Open Source Contribution:**
+   - Add `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and GitHub issue templates for external contributors.
