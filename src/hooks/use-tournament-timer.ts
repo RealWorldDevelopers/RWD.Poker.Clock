@@ -52,11 +52,14 @@ export function useTournamentTimer(initialConfig: TournamentConfig, initialState
       const now = Date.now();
       const tickResult = tickTimer(stateRef.current, configRef.current, now);
 
+      // Update the ref right away so a slow render cannot replay the same transition.
+      stateRef.current = tickResult.state;
+
       if (tickResult.warningTriggered) {
         audioService.playWarningAlert();
       }
 
-      if (tickResult.levelChanged) {
+      if (tickResult.levelChanged || tickResult.tournamentCompleted) {
         audioService.playLevelAdvanceAlert();
       }
 
@@ -70,6 +73,8 @@ export function useTournamentTimer(initialConfig: TournamentConfig, initialState
 
   // Controls for the clock.
   const play = useCallback(() => {
+    // Unlock audio during this user click or key press so later blind chimes work.
+    audioService.unlock();
     const now = Date.now();
     setState((prev) => {
       if (prev.status === 'idle') {
@@ -96,6 +101,7 @@ export function useTournamentTimer(initialConfig: TournamentConfig, initialState
   }, [pause, play]);
 
   const advance = useCallback(() => {
+    audioService.unlock();
     const now = Date.now();
     setState((prev) => advanceToNextLevel(prev, configRef.current, now));
     audioService.playLevelAdvanceAlert();
