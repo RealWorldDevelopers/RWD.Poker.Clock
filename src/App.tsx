@@ -1,6 +1,6 @@
 // This file is the top-level application container for the poker tournament clock.
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useTournamentTimer } from './hooks/use-tournament-timer';
 import { useFullscreen } from './hooks/use-fullscreen';
 import { usePwaInstall } from './hooks/use-pwa-install';
@@ -15,11 +15,23 @@ import { BlindsDisplay } from './components/clock/BlindsDisplay';
 import { NextLevelPreview } from './components/clock/NextLevelPreview';
 import { ChipLegend } from './components/clock/ChipLegend';
 import { ClockControls } from './components/clock/ClockControls';
-import { StructureEditorModal } from './components/editor/StructureEditorModal';
-import { ChipConfigModal } from './components/chips/ChipConfigModal';
-import { SettingsModal } from './components/settings/SettingsModal';
-import { ImportExportModal } from './components/settings/ImportExportModal';
-import { HelpModal } from './components/help/HelpModal';
+
+// Lazy-load modal dialogs so initial clock load stays fast.
+const StructureEditorModal = lazy(() =>
+  import('./components/editor/StructureEditorModal').then((m) => ({ default: m.StructureEditorModal }))
+);
+const ChipConfigModal = lazy(() =>
+  import('./components/chips/ChipConfigModal').then((m) => ({ default: m.ChipConfigModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/settings/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const ImportExportModal = lazy(() =>
+  import('./components/settings/ImportExportModal').then((m) => ({ default: m.ImportExportModal }))
+);
+const HelpModal = lazy(() =>
+  import('./components/help/HelpModal').then((m) => ({ default: m.HelpModal }))
+);
 
 // Icons
 import {
@@ -308,42 +320,52 @@ export default function App(): React.JSX.Element {
       </footer>
 
       {/* Modals and Dialog Overlays */}
-      <StructureEditorModal
-        isOpen={isStructureOpen}
-        onClose={() => setIsStructureOpen(false)}
-        config={config}
-        onSaveConfig={updateConfig}
-      />
+      <Suspense fallback={null}>
+        {isStructureOpen && (
+          <StructureEditorModal
+            isOpen={isStructureOpen}
+            onClose={() => setIsStructureOpen(false)}
+            config={config}
+            onSaveConfig={updateConfig}
+          />
+        )}
 
-      <ChipConfigModal
-        isOpen={isChipsOpen}
-        onClose={() => setIsChipsOpen(false)}
-        chips={config.chips}
-        onSaveChips={(newChips) => updateConfig({ ...config, chips: newChips })}
-      />
+        {isChipsOpen && (
+          <ChipConfigModal
+            isOpen={isChipsOpen}
+            onClose={() => setIsChipsOpen(false)}
+            chips={config.chips}
+            onSaveChips={(newChips) => updateConfig({ ...config, chips: newChips })}
+          />
+        )}
 
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        isFullscreen={isFullscreen}
-        onToggleFullscreen={toggleFullscreen}
-        onOpenImportExport={() => setIsImportExportOpen(true)}
-        canInstall={canInstall}
-        isStandalone={isStandalone}
-        onInstall={triggerInstall}
-      />
+        {isSettingsOpen && (
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={toggleFullscreen}
+            onOpenImportExport={() => setIsImportExportOpen(true)}
+            canInstall={canInstall}
+            isStandalone={isStandalone}
+            onInstall={triggerInstall}
+          />
+        )}
 
-      <ImportExportModal
-        isOpen={isImportExportOpen}
-        onClose={() => setIsImportExportOpen(false)}
-        config={config}
-        onImportSuccess={(imported) => {
-          updateConfig(imported);
-          reset();
-        }}
-      />
+        {isImportExportOpen && (
+          <ImportExportModal
+            isOpen={isImportExportOpen}
+            onClose={() => setIsImportExportOpen(false)}
+            config={config}
+            onImportSuccess={(imported) => {
+              updateConfig(imported);
+              reset();
+            }}
+          />
+        )}
 
-      <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
+        {isHelpOpen && <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />}
+      </Suspense>
     </div>
   );
 }
