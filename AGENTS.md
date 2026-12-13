@@ -22,14 +22,14 @@ This file provides instructions for AI agents assisting developers on this proje
 
 ## Working Rules & Project Standards
 
-All AI assistants must adhere to the mandatory standards in `.agents/standards/`:
+All AI assistants must adhere to the mandatory standards provided by the `rwd-ai-stack` Antigravity plugin:
 
-- **Coding Standards:** Follow [.agents/standards/coding-standards.md](file:///.agents/standards/coding-standards.md) for clean architecture, separation of concerns, defensive programming, and pre-commit hygiene.
-- **Git & PR Standards:** Follow [.agents/standards/git-and-pr-standards.md](file:///.agents/standards/git-and-pr-standards.md) for branch naming, conventional commit messages, pull request hygiene, and pre-PR quality gates.
-- **Documentation Standards:** Follow [.agents/standards/documentation-standards.md](file:///.agents/standards/documentation-standards.md) for README maintenance and documentation synchronization.
-- **Code Documentation & Comments:** Follow [.agents/standards/code-documentation-standards.md](file:///.agents/standards/code-documentation-standards.md). Plain-language comments are required: short statements anyone can follow, one idea per sentence, no jargon, short words over long words, explaining intent (why) rather than restating code.
-- **Workflow Standards:** Follow [.agents/standards/workflow-standards.md](file:///.agents/standards/workflow-standards.md) for the 5-phase SDLC (`Orient` -> `Plan` -> `Implement` -> `Verify` -> `Hand Off`).
-- **Memory Management:** Follow [.agents/standards/memory-policy.md](file:///.agents/standards/memory-policy.md) to maintain long-term memory in `.agents/memory/PROJECT_CONTEXT.md` and active session tracking in `.agents/memory/AI_HANDOFF.md`.
+- **Coding Standards:** Follow `coding-standards.md` for clean architecture, separation of concerns, defensive programming, and pre-commit hygiene.
+- **Git & PR Standards:** Follow `git-and-pr-standards.md` for branch naming, conventional commit messages, pull request hygiene, and pre-PR quality gates.
+- **Documentation Standards:** Follow `documentation-standards.md` for README maintenance and documentation synchronization.
+- **Code Documentation & Comments:** Follow `code-documentation-standards.md`. Plain-language comments are required: short statements anyone can follow, one idea per sentence, no jargon, short words over long words, explaining intent (why) rather than restating code.
+- **Workflow Standards:** Follow `workflow-standards.md` for the 5-phase SDLC (`Orient` -> `Plan` -> `Implement` -> `Verify` -> `Hand Off`).
+- **Memory Management:** Follow `memory-policy.md` to maintain long-term memory in `.agents/memory/PROJECT_CONTEXT.md` and active session tracking in `.agents/memory/AI_HANDOFF.md`.
 - **Questions Are Inquiries, Not Edits:** Answer questions and propose actions before making changes; do not execute edits on questions alone.
 - **Strict Scope Control:** Do not refactor code outside the defined scope of the instruction without explicit user permission.
 - **Selective Verification:** Verify changes with tests or build checks when making functional updates. If writing comments or documentation only, running builds and unit tests is not required.
