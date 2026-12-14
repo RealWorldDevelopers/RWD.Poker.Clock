@@ -196,6 +196,15 @@ After moving the repository to the `realworlddevelopers` GitHub organization, au
 
 ---
 
-## 10. License
+## 10. Contributing
+
+Contributions are welcome via GitHub Issues and Pull Requests! Before getting started, please review:
+- [Contributing Guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy](SECURITY.md)
+
+---
+
+## 11. License
 This project is licensed under the [MIT License](LICENSE).
 

@@ -11,4 +11,4 @@
 - [ ] **Implement CI/CD workflows** — After moving to `realworlddevelopers`, add `.github/workflows/ci.yml`, `release.yml`, `publish.yml`, `release-please-config.json`, and `.release-please-manifest.json` with branch protection and `production` environment approval gates.
 - [x] **Run Lighthouse audit and optimize** — Achieved 97 Performance, 100 Accessibility, 100 Best Practices, and 100 SEO via modal lazy-loading, chip contrast fix, and button `aria-label` alignment.
 - [x] **Add licensing files that fit in GitHub schema** — Added standard `LICENSE` (MIT License, Copyright (c) 2026 Real World Developers), `package.json` `"license": "MIT"` metadata, and README license section.
-- [ ] **Set up repo for open source contribution** — Add `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and GitHub issue/PR templates for external contributors.
+- [x] **Set up repo for open source contribution** — Added `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant v2.1), `SECURITY.md`, and `.github/ISSUE_TEMPLATE/` (`bug_report.yml`, `feature_request.yml`, `config.yml`), plus linked them in `README.md`.
