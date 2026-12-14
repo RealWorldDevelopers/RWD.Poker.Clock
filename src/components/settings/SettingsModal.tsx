@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Modal } from '../common/Modal';
+import { CopyrightNotice } from '../common/CopyrightNotice';
 import { audioService } from '../../services/audio-service';
 import { wakeLockService } from '../../services/wake-lock-service';
 import { Volume2, VolumeX, Sun, Maximize2, Minimize2, Play, Sliders, Download, CheckCircle } from 'lucide-react';
@@ -165,10 +166,7 @@ export function SettingsModal({
 
         {/* Footer with Copyright and Close */}
         <div className="flex items-center justify-between border-t border-slate-800 pt-4">
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-400">
-            <img src="/favicon.svg" alt="Real World Developers" className="h-4 w-4 sm:h-5 sm:w-5 opacity-90" />
-            <span>© 2026 Real World Developers. All rights reserved.</span>
-          </div>
+          <CopyrightNotice />
           <button
             type="button"
             onClick={onClose}

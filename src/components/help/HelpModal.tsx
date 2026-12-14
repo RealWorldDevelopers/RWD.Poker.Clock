@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Modal } from '../common/Modal';
+import { CopyrightNotice } from '../common/CopyrightNotice';
 import { Play, Shield, Sliders, Download } from 'lucide-react';
 
 interface HelpModalProps {
@@ -130,8 +131,9 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps): React.JSX.Elemen
           </ul>
         </section>
 
-        {/* Modal Close Button */}
-        <div className="flex justify-end pt-2">
+        {/* Footer with Copyright and Close */}
+        <div className="flex items-center justify-between border-t border-slate-800 pt-4">
+          <CopyrightNotice />
           <button
             type="button"
             onClick={onClose}

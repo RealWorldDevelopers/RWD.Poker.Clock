@@ -173,3 +173,8 @@ When the application is published to any HTTPS hosting environment, users can in
    - After installation (or upon the first visit in any modern browser), all application code, styles, sound synthesizers, and database storage are permanently cached on the client device.
    - Tournaments can be run entirely without an internet connection (e.g. in basements, community halls, or flight mode).
 
+---
+
+## 8. License
+This project is licensed under the [MIT License](LICENSE).
+

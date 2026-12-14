@@ -15,6 +15,7 @@ import { BlindsDisplay } from './components/clock/BlindsDisplay';
 import { NextLevelPreview } from './components/clock/NextLevelPreview';
 import { ChipLegend } from './components/clock/ChipLegend';
 import { ClockControls } from './components/clock/ClockControls';
+import { CopyrightNotice } from './components/common/CopyrightNotice';
 
 // Lazy-load modal dialogs so initial clock load stays fast.
 const StructureEditorModal = lazy(() =>
@@ -313,10 +314,7 @@ export default function App(): React.JSX.Element {
         />
 
         {/* Copyright Footer */}
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-400 font-mono tracking-wider">
-          <img src="/favicon.svg" alt="Real World Developers" className="h-4 w-4 sm:h-5 sm:w-5 opacity-90" />
-          <span>© 2026 Real World Developers. All rights reserved.</span>
-        </div>
+        <CopyrightNotice className="font-mono tracking-wider" />
       </footer>
 
       {/* Modals and Dialog Overlays */}
