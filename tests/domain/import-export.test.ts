@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { serializeTournamentConfig } from '../../src/domain/validation/export';
-import { parseAndValidateTournamentJson } from '../../src/domain/validation/import';
+import {
+  parseAndValidateTournamentJson,
+  MAX_IMPORT_BYTES,
+  MAX_CHIPS,
+  MAX_LEVELS,
+  MAX_NAME_LENGTH,
+} from '../../src/domain/validation/import';
 import { HOME_GAME_PRESET } from '../../src/domain/presets/default-presets';
 
 describe('Tournament Import & Export', () => {
@@ -75,6 +81,64 @@ describe('Tournament Import & Export', () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error).toContain('positive number value');
+    }
+  });
+
+  it('rejects payloads exceeding the maximum import size', () => {
+    const oversized = ' '.repeat(MAX_IMPORT_BYTES + 1);
+    const result = parseAndValidateTournamentJson(oversized);
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error).toContain('maximum allowed size');
+    }
+  });
+
+  it('rejects payloads containing prototype-pollution keys', () => {
+    const payload = `{"tournament":{"name":"Test","chips":[],"levels":[{"durationMinutes":10}],"__proto__":{"polluted":true}}}`;
+    const result = parseAndValidateTournamentJson(payload);
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error).toContain('Unsafe property keys');
+    }
+  });
+
+  it('rejects tournaments exceeding chip or level count limits', () => {
+    const manyChips = Array.from({ length: MAX_CHIPS + 1 }, (_, i) => ({
+      id: `c-${i}`,
+      value: i + 1,
+      colorHex: '#FFFFFF',
+      isActive: true,
+    }));
+    const chipResult = parseAndValidateTournamentJson(
+      JSON.stringify({ tournament: { ...HOME_GAME_PRESET, chips: manyChips } })
+    );
+    expect(chipResult.success).toBe(false);
+
+    const manyLevels = Array.from({ length: MAX_LEVELS + 1 }, (_, i) => ({
+      id: `l-${i}`,
+      durationMinutes: 10,
+      smallBlind: 10,
+      bigBlind: 20,
+      ante: 0,
+    }));
+    const levelResult = parseAndValidateTournamentJson(
+      JSON.stringify({ tournament: { ...HOME_GAME_PRESET, levels: manyLevels } })
+    );
+    expect(levelResult.success).toBe(false);
+  });
+
+  it('strips control characters and caps string lengths on imported names', () => {
+    const dirtyName = `  \x00\x07${'A'.repeat(MAX_NAME_LENGTH + 20)}  `;
+    const result = parseAndValidateTournamentJson(
+      JSON.stringify({ tournament: { ...HOME_GAME_PRESET, name: dirtyName } })
+    );
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.config.name).toBe('A'.repeat(MAX_NAME_LENGTH));
+      expect(result.config.name).not.toMatch(/[\x00-\x1F\x7F]/);
     }
   });
 });

@@ -164,6 +164,8 @@ export function ChipConfigModal({
               <input
                 type="number"
                 step="any"
+                min="0.01"
+                max={1_000_000_000}
                 required
                 value={newValue}
                 onChange={(e) => setNewValue(e.target.value)}
@@ -177,6 +179,7 @@ export function ChipConfigModal({
               </label>
               <input
                 type="text"
+                maxLength={80}
                 value={newLabel}
                 onChange={(e) => setNewLabel(e.target.value)}
                 placeholder="e.g. Orange or High Roller"

@@ -142,9 +142,9 @@ The application provides an accessible in-app Help Guide (`?` or Help button) co
 
 The production application is verified with Google Lighthouse and adheres to all Progressive Web App criteria:
 
-- **Performance:** **99 / 100**
-- **Accessibility:** **94 / 100** (High-contrast WCAG-compliant chip colors, ARIA attributes, semantic HTML)
-- **Best Practices:** **100 / 100**
+- **Performance:** **97 / 100**
+- **Accessibility:** **100 / 100** (High-contrast WCAG-compliant chip colors, ARIA attributes, semantic HTML)
+- **Best Practices:** **100 / 100** (Strict production CSP via `vite.config.ts`, zero console errors)
 - **SEO:** **100 / 100** (Meta descriptions, valid `robots.txt`, mobile-friendly viewport)
 - **Offline & PWA Installability:**
   - Complete precaching via Workbox service worker (`sw.js`).

@@ -4,10 +4,49 @@ import { ChipDenomination } from '../models/chip';
 import { TournamentLevel } from '../models/level';
 import { TournamentConfig } from '../models/tournament';
 
+export const MAX_IMPORT_BYTES = 1024 * 1024;
+export const MAX_CHIPS = 50;
+export const MAX_LEVELS = 200;
+export const MAX_NAME_LENGTH = 80;
+export const MAX_ID_LENGTH = 64;
+export const MAX_DURATION_MINUTES = 1440;
+export const MAX_NUMERIC_VALUE = 1_000_000_000;
+
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 // The result of an import attempt.
 export type ImportResult =
   | { success: true; config: TournamentConfig }
   | { success: false; error: string };
+
+// Strip control characters, trim whitespace, and cap string length.
+export function sanitizeText(value: unknown, maxLength = MAX_NAME_LENGTH): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined;
+  }
+  const cleaned = value.replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, maxLength);
+  return cleaned.length > 0 ? cleaned : undefined;
+}
+
+// Detect prototype-pollution keys anywhere in a parsed JSON value.
+function hasUnsafeKeys(value: unknown, depth = 0): boolean {
+  if (!value || typeof value !== 'object' || depth > 10) {
+    return false;
+  }
+  if (Array.isArray(value)) {
+    return value.some((item) => hasUnsafeKeys(item, depth + 1));
+  }
+  for (const key of Object.getOwnPropertyNames(value)) {
+    if (UNSAFE_KEYS.has(key)) {
+      return true;
+    }
+    const child = (value as Record<string, unknown>)[key];
+    if (hasUnsafeKeys(child, depth + 1)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 // Check if a string is a valid CSS hex color code like "#FFFFFF" or "#F00".
 function isValidHexColor(color: unknown): color is string {
@@ -22,15 +61,18 @@ function validateChips(chips: unknown): { valid: boolean; error?: string; cleanC
   if (!Array.isArray(chips)) {
     return { valid: false, error: 'Tournament chips must be a list.' };
   }
+  if (chips.length > MAX_CHIPS) {
+    return { valid: false, error: `Tournament cannot exceed ${MAX_CHIPS} chips.` };
+  }
 
   const cleanChips: ChipDenomination[] = [];
   for (let i = 0; i < chips.length; i++) {
     const chip = chips[i] as Partial<ChipDenomination>;
-    if (!chip || typeof chip !== 'object') {
+    if (!chip || typeof chip !== 'object' || Array.isArray(chip)) {
       return { valid: false, error: `Chip #${i + 1} is not a valid object.` };
     }
 
-    if (typeof chip.value !== 'number' || isNaN(chip.value) || chip.value <= 0) {
+    if (typeof chip.value !== 'number' || !Number.isFinite(chip.value) || chip.value <= 0 || chip.value > MAX_NUMERIC_VALUE) {
       return { valid: false, error: `Chip #${i + 1} must have a positive number value.` };
     }
 
@@ -39,11 +81,11 @@ function validateChips(chips: unknown): { valid: boolean; error?: string; cleanC
     }
 
     cleanChips.push({
-      id: typeof chip.id === 'string' && chip.id ? chip.id : `chip-${Date.now()}-${i}`,
-      label: typeof chip.label === 'string' ? chip.label.trim() : undefined,
+      id: sanitizeText(chip.id, MAX_ID_LENGTH) ?? `chip-${Date.now()}-${i}`,
+      label: sanitizeText(chip.label, MAX_NAME_LENGTH),
       value: chip.value,
       colorHex: chip.colorHex.trim(),
-      accentColorHex: isValidHexColor(chip.accentColorHex) ? chip.accentColorHex?.trim() : undefined,
+      accentColorHex: isValidHexColor(chip.accentColorHex) ? chip.accentColorHex.trim() : undefined,
       isActive: Boolean(chip.isActive !== false),
     });
   }
@@ -56,34 +98,51 @@ function validateLevels(levels: unknown): { valid: boolean; error?: string; clea
   if (!Array.isArray(levels) || levels.length === 0) {
     return { valid: false, error: 'Tournament must contain at least one level or round.' };
   }
+  if (levels.length > MAX_LEVELS) {
+    return { valid: false, error: `Tournament cannot exceed ${MAX_LEVELS} levels.` };
+  }
 
   const cleanLevels: TournamentLevel[] = [];
   let roundCounter = 1;
 
   for (let i = 0; i < levels.length; i++) {
     const lvl = levels[i] as Partial<TournamentLevel>;
-    if (!lvl || typeof lvl !== 'object') {
+    if (!lvl || typeof lvl !== 'object' || Array.isArray(lvl)) {
       return { valid: false, error: `Level #${i + 1} is not a valid object.` };
     }
 
-    if (typeof lvl.durationMinutes !== 'number' || isNaN(lvl.durationMinutes) || lvl.durationMinutes <= 0) {
+    if (
+      typeof lvl.durationMinutes !== 'number' ||
+      !Number.isFinite(lvl.durationMinutes) ||
+      lvl.durationMinutes <= 0 ||
+      lvl.durationMinutes > MAX_DURATION_MINUTES
+    ) {
       return { valid: false, error: `Level #${i + 1} duration must be greater than zero.` };
     }
 
     const isBreak = Boolean(lvl.isBreak);
-    const smallBlind = typeof lvl.smallBlind === 'number' && !isNaN(lvl.smallBlind) ? Math.max(0, lvl.smallBlind) : 0;
-    const bigBlind = typeof lvl.bigBlind === 'number' && !isNaN(lvl.bigBlind) ? Math.max(0, lvl.bigBlind) : 0;
-    const ante = typeof lvl.ante === 'number' && !isNaN(lvl.ante) ? Math.max(0, lvl.ante) : 0;
+    const smallBlind =
+      typeof lvl.smallBlind === 'number' && Number.isFinite(lvl.smallBlind)
+        ? Math.min(MAX_NUMERIC_VALUE, Math.max(0, lvl.smallBlind))
+        : 0;
+    const bigBlind =
+      typeof lvl.bigBlind === 'number' && Number.isFinite(lvl.bigBlind)
+        ? Math.min(MAX_NUMERIC_VALUE, Math.max(0, lvl.bigBlind))
+        : 0;
+    const ante =
+      typeof lvl.ante === 'number' && Number.isFinite(lvl.ante)
+        ? Math.min(MAX_NUMERIC_VALUE, Math.max(0, lvl.ante))
+        : 0;
 
     cleanLevels.push({
-      id: typeof lvl.id === 'string' && lvl.id ? lvl.id : `lvl-${Date.now()}-${i}`,
+      id: sanitizeText(lvl.id, MAX_ID_LENGTH) ?? `lvl-${Date.now()}-${i}`,
       roundNumber: isBreak ? undefined : roundCounter++,
       isBreak,
       durationMinutes: lvl.durationMinutes,
       smallBlind,
       bigBlind,
       ante,
-      title: typeof lvl.title === 'string' ? lvl.title.trim() : undefined,
+      title: sanitizeText(lvl.title, MAX_NAME_LENGTH),
     });
   }
 
@@ -92,6 +151,10 @@ function validateLevels(levels: unknown): { valid: boolean; error?: string; clea
 
 // Parse and validate tournament configuration JSON text.
 export function parseAndValidateTournamentJson(rawJson: string): ImportResult {
+  if (typeof rawJson !== 'string' || rawJson.length > MAX_IMPORT_BYTES) {
+    return { success: false, error: 'File exceeds the maximum allowed size of 1 MB.' };
+  }
+
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawJson);
@@ -99,20 +162,24 @@ export function parseAndValidateTournamentJson(rawJson: string): ImportResult {
     return { success: false, error: 'Invalid file format: Not valid JSON.' };
   }
 
-  if (!parsed || typeof parsed !== 'object') {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { success: false, error: 'Invalid configuration: File is empty or not an object.' };
+  }
+
+  if (hasUnsafeKeys(parsed)) {
+    return { success: false, error: 'Invalid configuration: Unsafe property keys detected.' };
   }
 
   // Handle both { tournament: { ... } } wrapped export files and raw TournamentConfig files.
   const rawObj = (parsed as { tournament?: unknown }).tournament ?? parsed;
-  if (!rawObj || typeof rawObj !== 'object') {
+  if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) {
     return { success: false, error: 'Could not find tournament configuration in file.' };
   }
 
   const tourneyObj = rawObj as Partial<TournamentConfig>;
 
   // Validate tournament name.
-  const name = typeof tourneyObj.name === 'string' && tourneyObj.name.trim() ? tourneyObj.name.trim() : 'Imported Tournament';
+  const name = sanitizeText(tourneyObj.name, MAX_NAME_LENGTH) ?? 'Imported Tournament';
 
   // Validate chips.
   const chipResult = validateChips(tourneyObj.chips ?? []);
@@ -127,7 +194,10 @@ export function parseAndValidateTournamentJson(rawJson: string): ImportResult {
   }
 
   const defaultDuration =
-    typeof tourneyObj.defaultDurationMinutes === 'number' && tourneyObj.defaultDurationMinutes > 0
+    typeof tourneyObj.defaultDurationMinutes === 'number' &&
+    Number.isFinite(tourneyObj.defaultDurationMinutes) &&
+    tourneyObj.defaultDurationMinutes > 0 &&
+    tourneyObj.defaultDurationMinutes <= MAX_DURATION_MINUTES
       ? tourneyObj.defaultDurationMinutes
       : levelResult.cleanLevels[0].durationMinutes;
 
@@ -135,7 +205,7 @@ export function parseAndValidateTournamentJson(rawJson: string): ImportResult {
     tourneyObj.anteType === 'standardAnte' || tourneyObj.anteType === 'none' ? tourneyObj.anteType : 'bigBlindAnte';
 
   const validConfig: TournamentConfig = {
-    id: typeof tourneyObj.id === 'string' && tourneyObj.id ? tourneyObj.id : `imported-${Date.now()}`,
+    id: sanitizeText(tourneyObj.id, MAX_ID_LENGTH) ?? `imported-${Date.now()}`,
     name,
     defaultDurationMinutes: defaultDuration,
     anteType,

@@ -3,6 +3,65 @@
 import { db, SavedPresetRecord } from './db';
 import { TournamentConfig, TournamentState } from '../domain/models/tournament';
 import { ALL_DEFAULT_PRESETS, HOME_GAME_PRESET } from '../domain/presets/default-presets';
+import { parseAndValidateTournamentJson } from '../domain/validation/import';
+
+const VALID_STATUSES = new Set(['idle', 'running', 'paused', 'completed']);
+
+// Validate restored session data from IndexedDB or localStorage before using it.
+function validateStoredSession(
+  raw: unknown
+): { config: TournamentConfig; state: TournamentState } | null {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+
+  const candidate = raw as { config?: unknown; state?: unknown };
+  if (!candidate.config || !candidate.state || typeof candidate.state !== 'object') {
+    return null;
+  }
+
+  const configResult = parseAndValidateTournamentJson(JSON.stringify(candidate.config));
+  if (!configResult.success) {
+    return null;
+  }
+
+  const st = candidate.state as Partial<TournamentState>;
+  if (
+    typeof st.status !== 'string' ||
+    !VALID_STATUSES.has(st.status) ||
+    typeof st.currentLevelIndex !== 'number' ||
+    !Number.isInteger(st.currentLevelIndex) ||
+    st.currentLevelIndex < 0 ||
+    st.currentLevelIndex >= configResult.config.levels.length ||
+    typeof st.remainingSeconds !== 'number' ||
+    !Number.isFinite(st.remainingSeconds) ||
+    st.remainingSeconds < 0 ||
+    typeof st.totalElapsedSeconds !== 'number' ||
+    !Number.isFinite(st.totalElapsedSeconds) ||
+    st.totalElapsedSeconds < 0
+  ) {
+    return null;
+  }
+
+  const targetEndTimeMs =
+    typeof st.targetEndTimeMs === 'number' && Number.isFinite(st.targetEndTimeMs)
+      ? st.targetEndTimeMs
+      : null;
+  const lastTickMs =
+    typeof st.lastTickMs === 'number' && Number.isFinite(st.lastTickMs) ? st.lastTickMs : null;
+
+  return {
+    config: configResult.config,
+    state: {
+      status: st.status as TournamentState['status'],
+      currentLevelIndex: st.currentLevelIndex,
+      remainingSeconds: st.remainingSeconds,
+      totalElapsedSeconds: st.totalElapsedSeconds,
+      targetEndTimeMs,
+      lastTickMs,
+    },
+  };
+}
 
 // Save the active tournament configuration and runtime state.
 export async function saveActiveTournament(
@@ -34,14 +93,14 @@ export async function loadActiveTournament(): Promise<{
   try {
     const record = await db.activeSession.get('active-session');
     if (record) {
-      return { config: record.config, state: record.state };
+      return validateStoredSession({ config: record.config, state: record.state });
     }
   } catch {
     // Fall back to localStorage.
     try {
       const fallback = localStorage.getItem('poker_active_session');
       if (fallback) {
-        return JSON.parse(fallback);
+        return validateStoredSession(JSON.parse(fallback));
       }
     } catch {
       // Ignore fallback read failure.

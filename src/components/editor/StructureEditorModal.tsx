@@ -155,6 +155,7 @@ export function StructureEditorModal({
             </label>
             <input
               type="text"
+              maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-white font-medium text-sm focus:outline-hidden focus:border-emerald-500"
@@ -216,6 +217,7 @@ export function StructureEditorModal({
                       <input
                         type="number"
                         min="0"
+                        max={1_000_000_000}
                         value={lvl.smallBlind}
                         onChange={(e) =>
                           handleUpdateLevelField(index, 'smallBlind', parseFloat(e.target.value) || 0)
@@ -233,6 +235,7 @@ export function StructureEditorModal({
                       <input
                         type="number"
                         min="0"
+                        max={1_000_000_000}
                         value={lvl.bigBlind}
                         onChange={(e) =>
                           handleUpdateLevelField(index, 'bigBlind', parseFloat(e.target.value) || 0)
@@ -250,6 +253,7 @@ export function StructureEditorModal({
                       <input
                         type="number"
                         min="0"
+                        max={1_000_000_000}
                         value={lvl.ante}
                         onChange={(e) =>
                           handleUpdateLevelField(index, 'ante', parseFloat(e.target.value) || 0)
@@ -265,6 +269,7 @@ export function StructureEditorModal({
                       type="number"
                       step="any"
                       min="1"
+                      max={1440}
                       value={lvl.durationMinutes}
                       onChange={(e) =>
                         handleUpdateLevelField(index, 'durationMinutes', Math.max(0.1, parseFloat(e.target.value) || 1))

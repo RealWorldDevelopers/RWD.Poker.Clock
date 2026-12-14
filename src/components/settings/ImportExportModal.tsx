@@ -4,7 +4,7 @@ import React, { useState, useRef } from 'react';
 import { Modal } from '../common/Modal';
 import { TournamentConfig } from '../../domain/models/tournament';
 import { downloadTournamentFile } from '../../domain/validation/export';
-import { parseAndValidateTournamentJson } from '../../domain/validation/import';
+import { parseAndValidateTournamentJson, MAX_IMPORT_BYTES } from '../../domain/validation/import';
 import { Download, Upload, CheckCircle2, AlertTriangle, FileText } from 'lucide-react';
 
 interface ImportExportModalProps {
@@ -37,6 +37,11 @@ export function ImportExportModal({
 
     setErrorMessage(null);
     setImportedConfig(null);
+
+    if (file.size > MAX_IMPORT_BYTES) {
+      setErrorMessage('File is too large. Maximum supported size is 1 MB.');
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = (event) => {
