@@ -4,18 +4,20 @@
 Prepare `RWD.Poker.Clock` for production readiness by planning and implementing application security and defining production deployment options.
 
 ## Current Status
-The MVP application is fully implemented, verified, and operational. All core features (pure wall-clock timing engine, customizable levels and chip sets, local persistence, Web Audio, Screen Wake Lock, distance-legible kiosk UI, and full offline PWA support) are in place with 21 passing Vitest tests and Lighthouse audit scores of 97/100/100/100. Both the `rwd-ai-stack` plugin migration (PR #10) and the blind-transition sound fix (PR #11) are merged to `main`; Lighthouse optimizations are ready on `perf/lighthouse-optimizations`.
+The MVP application is implemented, security-hardened, licensed under MIT, and prepared for open-source contributions. Core features, drift-free wall-clock timing, local IndexedDB persistence, Web Audio, Screen Wake Lock, and full offline PWA support are in place with 25 passing Vitest tests and Lighthouse audit scores of 97/100/100/100 (`csp-xss: 1`, 0 console errors). MIT licensing (PR #14), application security hardening (PR #15), and Cloudflare Pages deployment & CI/CD plans (PR #16) are merged to `main`; open-source community files are ready on `docs/open-source-contribution-setup`.
 
 ## Active Tasks
 | Task | Status | Notes |
 | :--- | :--- | :--- |
 | Fix sound not working in between blinds | Complete | Unlocked Web Audio on user gestures, awaited `resume()` before tone scheduling, and removed `setTimeout` for the double chime |
-| Plan and implement security for app | Pending | CSP meta/headers, imported JSON sanitization, storage hygiene, threat model, Lighthouse retest |
-| Plan deployment options | Pending | Evaluate GitHub Pages, Cloudflare Pages, Netlify, custom domain, PWA hosting |
-| Build a CI/CD plan | Pending | Move repo to `realworlddevelopers` org first, then GitHub Actions to test, lint, and publish with quality gates and versioning |
+| Plan and implement security for app | Complete | Production CSP via `vite.config.ts`, JSON import & storage validation hardening, 4 new security tests, Lighthouse 97/100/100/100 |
+| Plan deployment options | Complete | Selected Cloudflare Pages (free tier) with `poker.rwdevs.com`, release-only deploys, `public/_headers`, and documented in `README.md` |
+| Implement Cloudflare Pages deployment | Pending | Create `rwd-poker-clock` project, attach `poker.rwdevs.com` DNS, configure Cloudflare secrets, verify live headers & PWA |
+| Build a CI/CD plan | Complete | Planned `ci.yml`, `release.yml`, and `publish.yml` aligned with `RWD.Infrastructure.Diagram` gates and `release-please` |
+| Implement CI/CD workflows | Pending | After moving repo to `realworlddevelopers` org, add workflows, `release-please` config, branch protection, and `production` approval |
 | Run Lighthouse audit and optimize | Complete | Achieved 97 Performance, 100 Accessibility, 100 Best Practices, 100 SEO |
-| Add licensing files that fit in GitHub schema | Pending | Add standard `LICENSE` and `package.json` license metadata recognized by GitHub |
-| Set up repo for open source contribution | Pending | Add `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and issue templates |
+| Add licensing files that fit in GitHub schema | Complete | Added MIT `LICENSE`, `package.json` `"license": "MIT"`, `CopyrightNotice.tsx`, and README license section |
+| Set up repo for open source contribution | Complete | Added `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`, and README links |
 | Migrate `.agents/` to use the `rwd-ai-stack` Antigravity plugin | Complete | Removed unmodified/outdated `.agents/{skills,standards,templates,examples}` and `.agents/README.md` copies; updated `AGENTS.md` to reference `rwd-ai-stack` plugin standards; kept `AGENTS.md`, `.agents/memory/*`, and `.github/pull_request_template.md` |
 | Core MVP Scaffolding & Tooling | Complete | React 19 + TypeScript + Vite + Tailwind CSS v4 + Makefile |
 | Domain Models & Timer Engine | Complete | Drift-free wall-clock arithmetic with 10 unit tests |
@@ -58,18 +60,8 @@ The MVP application is fully implemented, verified, and operational. All core fe
 - Verified test suite and TypeScript compiler cleanliness (`npm run build`, `npm test` passes 17/17 tests, `npm run lint` passes 0 errors).
 
 ## Immediate Next Action
-On the next visit, pick up with:
-1. **Plan & Implement Application Security:**
-   - Define Content Security Policy (CSP) for the standalone PWA.
-   - Review and strengthen input sanitization on JSON import and user text inputs.
-   - Assess client-side storage security and offline threat model.
-   - Run a Lighthouse test and adjust for any changes caused by security.
-2. **Plan Deployment Options:**
-   - Define deployment strategies, target hosting platforms (e.g., GitHub Pages, Cloudflare Pages, Netlify, AWS S3/CloudFront), base path configuration, and automated build/release pipelines.
-3. **Build a CI/CD Plan:**
-   - Move the repository to the `realworlddevelopers` GitHub organization before starting a pipeline.
-   - Define GitHub Actions workflows to test, lint, and publish, including quality/approval gates and automated versioning.
-4. **Add Licensing Files (GitHub Schema):**
-   - Add standard `LICENSE` (and `package.json` license metadata) recognized by GitHub's license detection schema.
-5. **Set Up Repo for Open Source Contribution:**
-   - Add `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and GitHub issue templates for external contributors.
+On the next visit, after transferring the repository to the `realworlddevelopers` GitHub organization:
+1. **Implement Cloudflare Pages Deployment:**
+   - Create the `rwd-poker-clock` Cloudflare Pages project, attach `poker.rwdevs.com` in `rwdevs.com` DNS, and configure `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets.
+2. **Implement CI/CD Workflows:**
+   - Add `.github/workflows/ci.yml`, `release.yml`, `publish.yml`, `release-please-config.json`, and `.release-please-manifest.json` with branch protection and `production` environment approval gates.
