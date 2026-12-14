@@ -175,6 +175,27 @@ When the application is published to any HTTPS hosting environment, users can in
 
 ---
 
-## 8. License
+## 8. Deployment Plan (Cloudflare Pages)
+
+Production builds are static PWA bundles (`dist/`) targeted for **Cloudflare Pages** at **`https://poker.rwdevs.com`**:
+
+- **Hosting Platform:** Cloudflare Pages (free tier supports multiple live apps, unlimited bandwidth, custom domains, and GitHub Organization repositories).
+- **Custom Domain:** `poker.rwdevs.com` (CNAME in `rwdevs.com` DNS; keeps root `/` paths in `vite.config.ts` and `index.html` unchanged).
+- **Edge Security Headers:** [`public/_headers`](public/_headers) is copied to `dist/_headers` during `make build` to enforce `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, `frame-ancestors 'none'`, and `no-cache` on `/sw.js`.
+- **Release Cadence:** Production deploys run **on releases only** (via GitHub Actions and `wrangler pages deploy`), not on every commit to `main`.
+
+---
+
+## 9. CI/CD Plan (Post-Org Migration)
+
+After moving the repository to the `realworlddevelopers` GitHub organization, automation will be implemented with three GitHub Actions workflows:
+
+- **CI Quality Gates (`.github/workflows/ci.yml`):** Runs on all PRs and pushes to `main`, enforcing `npm ci`, `npm audit --audit-level=high`, `npm run lint` (`tsc --noEmit`), `npm run build` (`tsc -b && vite build`), and `npm run test` (`vitest run`)—matching `RWD.Infrastructure.Diagram` gates. Require this check to pass via branch protection before merging to `main`.
+- **Automated Versioning (`.github/workflows/release.yml`):** Runs `release-please` on `main` (`release-please-config.json` + `.release-please-manifest.json`) to manage Release PRs (`package.json` + `CHANGELOG.md`).
+- **Release-Only Publish (`.github/workflows/publish.yml`):** Triggered only when a Release PR is merged (`release_created == 'true'`), re-runs lint, build, and unit test gates on the tagged release, requires GitHub `production` environment approval, and deploys `dist/` to Cloudflare Pages via `cloudflare/wrangler-action@v3`.
+
+---
+
+## 10. License
 This project is licensed under the [MIT License](LICENSE).
 
