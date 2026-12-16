@@ -12,9 +12,9 @@ The MVP application is implemented, security-hardened, licensed under MIT, and p
 | Fix sound not working in between blinds | Complete | Unlocked Web Audio on user gestures, awaited `resume()` before tone scheduling, and removed `setTimeout` for the double chime |
 | Plan and implement security for app | Complete | Production CSP via `vite.config.ts`, JSON import & storage validation hardening, 4 new security tests, Lighthouse 97/100/100/100 |
 | Plan deployment options | Complete | Selected Cloudflare Pages (free tier) with `poker.rwdevs.com`, release-only deploys, `public/_headers`, and documented in `README.md` |
-| Implement Cloudflare Pages deployment | Pending | Create `rwd-poker-clock` project, attach `poker.rwdevs.com` DNS, configure Cloudflare secrets, verify live headers & PWA |
+| Implement Cloudflare Pages deployment | Complete | Created `rwd-poker-clock`, attached `poker.rwdevs.com`, configured `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets, and verified live headers, CSP, `/sw.js`, and `/manifest.webmanifest` |
 | Build a CI/CD plan | Complete | Planned `ci.yml`, `release.yml`, and `publish.yml` aligned with `RWD.Infrastructure.Diagram` gates and `release-please` |
-| Implement CI/CD workflows | Pending | After moving repo to `realworlddevelopers` org, add workflows, `release-please` config, branch protection, and `production` approval |
+| Implement CI/CD workflows | Complete | Added `.github/workflows/{ci,release,publish}.yml`, `release-please-config.json`, and `.release-please-manifest.json` on `ci/github-actions-workflows`; enable branch protection & `production` environment reviewers in GitHub Settings |
 | Run Lighthouse audit and optimize | Complete | Achieved 97 Performance, 100 Accessibility, 100 Best Practices, 100 SEO |
 | Add licensing files that fit in GitHub schema | Complete | Added MIT `LICENSE`, `package.json` `"license": "MIT"`, `CopyrightNotice.tsx`, and README license section |
 | Set up repo for open source contribution | Complete | Added `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`, and README links |
@@ -60,8 +60,7 @@ The MVP application is implemented, security-hardened, licensed under MIT, and p
 - Verified test suite and TypeScript compiler cleanliness (`npm run build`, `npm test` passes 17/17 tests, `npm run lint` passes 0 errors).
 
 ## Immediate Next Action
-On the next visit, after transferring the repository to the `realworlddevelopers` GitHub organization:
-1. **Implement Cloudflare Pages Deployment:**
-   - Create the `rwd-poker-clock` Cloudflare Pages project, attach `poker.rwdevs.com` in `rwdevs.com` DNS, and configure `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets.
-2. **Implement CI/CD Workflows:**
-   - Add `.github/workflows/ci.yml`, `release.yml`, `publish.yml`, `release-please-config.json`, and `.release-please-manifest.json` with branch protection and `production` environment approval gates.
+1. Merge `ci/github-actions-workflows` into `main` via PR.
+2. In GitHub repository settings (`realworlddevelopers/RWD.Poker.Clock`):
+   - Enable branch protection on `main` requiring the `Audit, Lint, Test & Build` status check from `ci.yml`.
+   - Create the `production` environment under **Settings → Environments** and add required reviewers for release deploy approvals.
