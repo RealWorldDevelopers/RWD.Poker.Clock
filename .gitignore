@@ -12,6 +12,7 @@ dist-ssr
 *.local
 tsconfig.tsbuildinfo
 lighthouse-report.json
+.wrangler
 
 # Editor directories and files
 .vscode/*
