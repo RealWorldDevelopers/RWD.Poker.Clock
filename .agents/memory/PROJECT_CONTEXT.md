@@ -137,3 +137,7 @@
 - `2026-09-23`: Updated copyright to full company name "Real World Developers" across HTML comments, meta tags, and UI footers. Integrated official brand assets (favicon.ico, globe-dark SVG/PNG) from RWD.Graphics. Documented cross-platform PWA installation instructions in developer guide and user help modal.
 - `2026-09-23`: Added upcoming project roadmap items: (1) plan and implement application security (CSP, input sanitization, threat model), and (2) plan deployment options and targets.
 - `2026-09-30`: Refined kiosk UI sizing and audio cues based on user testing: enlarged next level display and break previews, enlarged top menu bar (typography, badges, button tap targets), enlarged chip legend tokens and labels, enlarged "Current Blinds" label, enlarged copyright notices, and boosted blind change chime volume with rich triangle harmonics.
+
+## 7. Assistant Workflow Preferences
+
+- **TODO & Task Checks:** Whenever the user asks what is left on the TODO list (or what is left to do), check open **GitHub Issues** (`gh issue list`) on the repository in addition to `TODO.md` and `.agents/memory/AI_HANDOFF.md`.

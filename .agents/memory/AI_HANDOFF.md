@@ -1,10 +1,10 @@
 # AI_HANDOFF.md — Active Session Handoff
 
 ## Current Objective
-Prepare `RWD.Poker.Clock` for production readiness by planning and implementing application security and defining production deployment options.
+Maintain `RWD.Poker.Clock` in production at `https://poker.rwdevs.com` under `realworlddevelopers/RWD.Poker.Clock`.
 
 ## Current Status
-The MVP application is implemented, security-hardened, licensed under MIT, and prepared for open-source contributions. Core features, drift-free wall-clock timing, local IndexedDB persistence, Web Audio, Screen Wake Lock, and full offline PWA support are in place with 25 passing Vitest tests and Lighthouse audit scores of 97/100/100/100 (`csp-xss: 1`, 0 console errors). MIT licensing (PR #14), application security hardening (PR #15), and Cloudflare Pages deployment & CI/CD plans (PR #16) are merged to `main`; open-source community files are ready on `docs/open-source-contribution-setup`.
+`RWD.Poker.Clock` `v0.2.0` is live on Cloudflare Pages (`https://poker.rwdevs.com`), automated via GitHub Actions (`ci.yml`, `release.yml`, `publish.yml`) with `release-please` and a `production` environment approval gate (`rwdevlead`). All items on `TODO.md` are complete and `0` GitHub Issues are open. Local `main` has uncommitted memory updates in `.agents/memory/PROJECT_CONTEXT.md` (added rule to also check `gh issue list` for TODO checks) and this `AI_HANDOFF.md`.
 
 ## Active Tasks
 | Task | Status | Notes |
@@ -14,7 +14,7 @@ The MVP application is implemented, security-hardened, licensed under MIT, and p
 | Plan deployment options | Complete | Selected Cloudflare Pages (free tier) with `poker.rwdevs.com`, release-only deploys, `public/_headers`, and documented in `README.md` |
 | Implement Cloudflare Pages deployment | Complete | Created `rwd-poker-clock`, attached `poker.rwdevs.com`, configured `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets, and verified live headers, CSP, `/sw.js`, and `/manifest.webmanifest` |
 | Build a CI/CD plan | Complete | Planned `ci.yml`, `release.yml`, and `publish.yml` aligned with `RWD.Infrastructure.Diagram` gates and `release-please` |
-| Implement CI/CD workflows | Complete | Added `.github/workflows/{ci,release,publish}.yml`, `release-please-config.json`, and `.release-please-manifest.json` on `ci/github-actions-workflows`; enable branch protection & `production` environment reviewers in GitHub Settings |
+| Implement CI/CD workflows | Complete | Added `.github/workflows/{ci,release,publish}.yml`, `release-please-config.json`, and `.release-please-manifest.json` (PR #18), granted `deployments: write` in `release.yml` (PR #19), enabled branch protection & `production` environment approval (`rwdevlead`), and verified end-to-end with `v0.2.0` (PR #20) |
 | Run Lighthouse audit and optimize | Complete | Achieved 97 Performance, 100 Accessibility, 100 Best Practices, 100 SEO |
 | Add licensing files that fit in GitHub schema | Complete | Added MIT `LICENSE`, `package.json` `"license": "MIT"`, `CopyrightNotice.tsx`, and README license section |
 | Set up repo for open source contribution | Complete | Added `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`, and README links |
@@ -29,6 +29,12 @@ The MVP application is implemented, security-hardened, licensed under MIT, and p
 | Developer & User Documentation | Complete | Comprehensive README developer guide, in-app HelpModal, PWA install workflows |
 
 ## Recent Progress
+- Released `v0.2.0` to `https://poker.rwdevs.com` end-to-end:
+  - Updated git remote `origin` and [`.github/ISSUE_TEMPLATE/config.yml`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/.github/ISSUE_TEMPLATE/config.yml) to `realworlddevelopers/RWD.Poker.Clock`.
+  - Created Cloudflare Pages project `rwd-poker-clock`, attached `poker.rwdevs.com` custom domain, configured `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets, and verified live edge security headers, CSP, `/sw.js`, and `/manifest.webmanifest`.
+  - Implemented `.github/workflows/ci.yml`, `release.yml`, `publish.yml`, `release-please-config.json`, and `.release-please-manifest.json` (PR #18), fixed `deployments: write` permission in `release.yml` and synchronized `README.md` (PR #19), enabled `main` branch protection + `production` environment reviewer (`rwdevlead`), and deployed `v0.2.0` (PR #20).
+  - Ran `/secrets-audit`, `/security-scan` (0 CodeQL alerts, 0 runtime vulns via `npm audit --omit=dev`, 3 moderate dev-only `workbox-build` advisories), `/generate-docs`, and `/review`.
+  - Added workflow preference to [`PROJECT_CONTEXT.md`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/.agents/memory/PROJECT_CONTEXT.md) to always check `gh issue list` when checking TODO items.
 - Optimized Lighthouse Performance (`81` → `97`) and Accessibility (`95` → `100`):
   - Lazy-loaded all five modal dialogs (`StructureEditorModal`, `ChipConfigModal`, `SettingsModal`, `ImportExportModal`, `HelpModal`) with `React.lazy()` and `<Suspense>` in [`App.tsx`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/App.tsx).
   - Updated green chip hex to `#047857` in [`default-chips.ts`](file:///Users/ka8kgj/Documents/Source/RWD.Poker.Clock/src/domain/presets/default-chips.ts) for WCAG AA contrast.
@@ -60,7 +66,4 @@ The MVP application is implemented, security-hardened, licensed under MIT, and p
 - Verified test suite and TypeScript compiler cleanliness (`npm run build`, `npm test` passes 17/17 tests, `npm run lint` passes 0 errors).
 
 ## Immediate Next Action
-1. Merge `ci/github-actions-workflows` into `main` via PR.
-2. In GitHub repository settings (`realworlddevelopers/RWD.Poker.Clock`):
-   - Enable branch protection on `main` requiring the `Audit, Lint, Test & Build` status check from `ci.yml`.
-   - Create the `production` environment under **Settings → Environments** and add required reviewers for release deploy approvals.
+Commit and open a PR for the `.agents/memory/PROJECT_CONTEXT.md` and `.agents/memory/AI_HANDOFF.md` updates (or begin the next feature/issue on a new branch off `main`).
