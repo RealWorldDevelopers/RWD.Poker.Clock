@@ -64,8 +64,9 @@ The codebase strictly enforces the separation of concerns: domain logic has zero
 
 ```
 RWD.Poker.Clock/
-├── .agents/                 # AI guidelines, standards, and memory files
-├── public/                  # Public web assets (favicon, manifest)
+├── .agents/                 # AI memory files (PROJECT_CONTEXT.md, AI_HANDOFF.md)
+├── .github/                 # GitHub Actions workflows, CODEOWNERS, PR & issue templates
+├── public/                  # Public web assets, icons, robots.txt, and edge _headers
 ├── src/
 │   ├── domain/              # Pure domain logic (Zero React / DOM dependencies)
 │   │   ├── models/          # TypeScript models (TournamentConfig, TournamentLevel, ChipDenomination, TimerState)
@@ -80,10 +81,12 @@ RWD.Poker.Clock/
 │   ├── main.tsx             # React DOM entry point
 │   └── index.css            # Global Tailwind CSS styles
 ├── tests/                   # Automated Vitest test suite
-│   ├── domain/              # Pure domain tests (timer arithmetic, presets, validation)
-│   └── components/          # React component tests
+│   ├── domain/              # Pure domain tests (timer arithmetic, import/export validation)
+│   ├── services/            # Service tests (audio-service)
+│   └── smoke.test.ts        # Baseline smoke test
 ├── Makefile                 # Developer convenience commands
 ├── package.json             # Project dependencies and npm scripts
+├── release-please-config.json # Automated versioning configuration
 └── tsconfig.json            # TypeScript configuration
 ```
 
@@ -175,24 +178,24 @@ When the application is published to any HTTPS hosting environment, users can in
 
 ---
 
-## 8. Deployment Plan (Cloudflare Pages)
+## 8. Deployment (Cloudflare Pages)
 
-Production builds are static PWA bundles (`dist/`) targeted for **Cloudflare Pages** at **`https://poker.rwdevs.com`**:
+Production builds are static PWA bundles (`dist/`) hosted on **Cloudflare Pages** (project `rwd-poker-clock`) at **`https://poker.rwdevs.com`**:
 
-- **Hosting Platform:** Cloudflare Pages (free tier supports multiple live apps, unlimited bandwidth, custom domains, and GitHub Organization repositories).
-- **Custom Domain:** `poker.rwdevs.com` (CNAME in `rwdevs.com` DNS; keeps root `/` paths in `vite.config.ts` and `index.html` unchanged).
+- **Hosting Platform:** Cloudflare Pages (Direct Upload via GitHub Actions so deploys are release-only, not per-commit).
+- **Custom Domain:** `poker.rwdevs.com` (`CNAME` in `rwdevs.com` DNS; root `/` paths in `vite.config.ts` and `index.html`).
 - **Edge Security Headers:** [`public/_headers`](public/_headers) is copied to `dist/_headers` during `make build` to enforce `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, `frame-ancestors 'none'`, and `no-cache` on `/sw.js`.
-- **Release Cadence:** Production deploys run **on releases only** (via GitHub Actions and `wrangler pages deploy`), not on every commit to `main`.
+- **Release Cadence:** Production deploys run **on releases only** (via GitHub Actions and `wrangler pages deploy`).
 
 ---
 
-## 9. CI/CD Plan (Post-Org Migration)
+## 9. CI/CD & Releases
 
-After moving the repository to the `realworlddevelopers` GitHub organization, automation will be implemented with three GitHub Actions workflows:
+Automation in `realworlddevelopers/RWD.Poker.Clock` uses three GitHub Actions workflows:
 
-- **CI Quality Gates (`.github/workflows/ci.yml`):** Runs on all PRs and pushes to `main`, enforcing `npm ci`, `npm audit --audit-level=high`, `npm run lint` (`tsc --noEmit`), `npm run build` (`tsc -b && vite build`), and `npm run test` (`vitest run`)—matching `RWD.Infrastructure.Diagram` gates. Require this check to pass via branch protection before merging to `main`.
-- **Automated Versioning (`.github/workflows/release.yml`):** Runs `release-please` on `main` (`release-please-config.json` + `.release-please-manifest.json`) to manage Release PRs (`package.json` + `CHANGELOG.md`).
-- **Release-Only Publish (`.github/workflows/publish.yml`):** Triggered only when a Release PR is merged (`release_created == 'true'`), re-runs lint, build, and unit test gates on the tagged release, requires GitHub `production` environment approval, and deploys `dist/` to Cloudflare Pages via `cloudflare/wrangler-action@v3`.
+- **CI Quality Gates ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):** Runs on all PRs and pushes to `main`, enforcing `npm ci`, `npm audit --audit-level=high`, `npm run lint` (`tsc --noEmit`), `npm run test` (`vitest run`), and `npm run build` (`tsc -b && vite build`). Required by `main` branch protection before merging.
+- **Automated Versioning ([`.github/workflows/release.yml`](.github/workflows/release.yml)):** Runs `release-please` on `main` ([`release-please-config.json`](release-please-config.json) + [`.release-please-manifest.json`](.release-please-manifest.json)) to manage Release PRs (`package.json` + `CHANGELOG.md`) and invokes `publish.yml` when `release_created == 'true'`.
+- **Release-Only Publish ([`.github/workflows/publish.yml`](.github/workflows/publish.yml)):** Triggered via `workflow_call` from `release.yml` (or manually via `workflow_dispatch`), re-runs lint, unit tests, and build on the release tag, requires GitHub `production` environment approval, and deploys `dist/` to Cloudflare Pages via `cloudflare/wrangler-action@v3`.
 
 ---
 
