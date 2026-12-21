@@ -126,7 +126,10 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps): React.JSX.Elemen
               <strong>Android:</strong> Tap the <em>Install</em> button or select <em>Add to Home Screen</em> from the Chrome menu to install it like a native store app.
             </li>
             <li>
-              <strong>iPhone & iPad (Safari):</strong> Tap the Safari <em>Share</em> button and tap <em>Add to Home Screen</em> to launch the clock full-screen in kiosk mode.
+              <strong>Mac (Safari):</strong> Click <em>File → Add to Dock…</em> in the Safari menu bar (or click the <em>Share</em> icon → <em>Add to Dock</em>).
+            </li>
+            <li>
+              <strong>iPhone &amp; iPad (Safari):</strong> Tap the Safari <em>Share</em> button and tap <em>Add to Home Screen</em> to launch the clock full-screen in kiosk mode.
             </li>
           </ul>
         </section>
