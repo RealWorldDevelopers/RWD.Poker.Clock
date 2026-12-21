@@ -63,6 +63,18 @@ export function SettingsModal({
           </div>
         )}
 
+        {!canInstall && !isStandalone && (
+          <div className="rounded-xl bg-slate-800/60 p-3.5 border border-slate-700/60 space-y-1.5">
+            <div className="flex items-center gap-2 font-semibold text-white text-sm">
+              <Download className="h-4 w-4 text-emerald-400 shrink-0" />
+              <span>Install Offline App</span>
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Use your browser&apos;s address bar install icon or menu (Chrome/Edge: <em>Install RWD Poker Clock</em>; Safari: <em>Share → Add to Home Screen</em> or <em>File → Add to Dock</em>).
+            </p>
+          </div>
+        )}
+
         {isStandalone && (
           <div className="flex items-center gap-2 rounded-xl bg-slate-800/40 px-3.5 py-2.5 border border-slate-700/60 text-xs text-slate-300">
             <CheckCircle className="h-4 w-4 text-emerald-400 shrink-0" />

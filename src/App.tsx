@@ -35,6 +35,9 @@ const ImportExportModal = lazy(() =>
 const HelpModal = lazy(() =>
   import('./components/help/HelpModal').then((m) => ({ default: m.HelpModal }))
 );
+const InstallAppModal = lazy(() =>
+  import('./components/common/InstallAppModal').then((m) => ({ default: m.InstallAppModal }))
+);
 
 // Icons
 import {
@@ -63,6 +66,7 @@ export default function App(): React.JSX.Element {
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isImportExportOpen, setIsImportExportOpen] = useState<boolean>(false);
   const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
 
   // Fullscreen and PWA install hooks.
   const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -118,7 +122,8 @@ export default function App(): React.JSX.Element {
         isChipsOpen ||
         isSettingsOpen ||
         isImportExportOpen ||
-        isHelpOpen
+        isHelpOpen ||
+        isInstallModalOpen
       ) {
         return;
       }
@@ -180,6 +185,7 @@ export default function App(): React.JSX.Element {
     isSettingsOpen,
     isImportExportOpen,
     isHelpOpen,
+    isInstallModalOpen,
   ]);
 
   const currentLevel = config.levels[state.currentLevelIndex];
@@ -224,11 +230,17 @@ export default function App(): React.JSX.Element {
 
         {/* Header Navigation Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2.5">
-          {/* Direct Install PWA button when install prompt is available */}
-          {canInstall && (
+          {/* Install PWA button (native prompt when available, otherwise browser instructions) */}
+          {!isStandalone && (
             <button
-              onClick={triggerInstall}
-              className="flex items-center gap-2 rounded-xl px-3 sm:px-4 py-2 text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-colors shadow-sm"
+              onClick={() => {
+                if (canInstall) {
+                  void triggerInstall();
+                } else {
+                  setIsInstallModalOpen(true);
+                }
+              }}
+              className="flex items-center gap-2 rounded-xl px-3 sm:px-4 py-2 text-xs sm:text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-colors shadow-sm cursor-pointer"
               title="Install Poker Clock as offline desktop/mobile app"
             >
               <Download className="h-4 w-4" />
@@ -383,6 +395,10 @@ export default function App(): React.JSX.Element {
         )}
 
         {isHelpOpen && <HelpModal isOpen={isHelpOpen} onClose={() => setIsHelpOpen(false)} />}
+
+        {isInstallModalOpen && (
+          <InstallAppModal isOpen={isInstallModalOpen} onClose={() => setIsInstallModalOpen(false)} />
+        )}
       </Suspense>
       </div>
     </>
