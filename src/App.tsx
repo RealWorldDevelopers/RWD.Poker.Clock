@@ -16,6 +16,8 @@ import { NextLevelPreview } from './components/clock/NextLevelPreview';
 import { ChipLegend } from './components/clock/ChipLegend';
 import { ClockControls } from './components/clock/ClockControls';
 import { CopyrightNotice } from './components/common/CopyrightNotice';
+import { SplashScreen } from './components/common/SplashScreen';
+import { shouldShowSplash } from './services/splash-service';
 
 // Lazy-load modal dialogs so initial clock load stays fast.
 const StructureEditorModal = lazy(() =>
@@ -56,6 +58,7 @@ export default function App(): React.JSX.Element {
   const [initialConfig] = useState<TournamentConfig>(() => getDefaultTournament());
   const [initialLoadedState, setInitialLoadedState] = useState<TournamentState | undefined>(undefined);
   const [isStorageLoaded, setIsStorageLoaded] = useState<boolean>(false);
+  const [showSplash, setShowSplash] = useState<boolean>(() => shouldShowSplash());
 
   // Modal display toggles.
   const [isStructureOpen, setIsStructureOpen] = useState<boolean>(false);
@@ -112,8 +115,9 @@ export default function App(): React.JSX.Element {
         return;
       }
 
-      // Do not trigger shortcuts when dialog modals are open.
+      // Do not trigger shortcuts while the splash screen or dialog modals are open.
       if (
+        showSplash ||
         isStructureOpen ||
         isChipsOpen ||
         isSettingsOpen ||
@@ -175,6 +179,7 @@ export default function App(): React.JSX.Element {
     adjustSeconds,
     toggleFullscreen,
     isMuted,
+    showSplash,
     isStructureOpen,
     isChipsOpen,
     isSettingsOpen,
@@ -188,16 +193,25 @@ export default function App(): React.JSX.Element {
     ? 'Break'
     : `Level ${state.currentLevelIndex + 1} of ${config.levels.length}`;
 
+  const splashOverlay = showSplash ? (
+    <SplashScreen onComplete={() => setShowSplash(false)} />
+  ) : null;
+
   if (!isStorageLoaded) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-slate-950 text-slate-400">
-        Loading tournament...
-      </div>
+      <>
+        {splashOverlay}
+        <div className="flex h-screen w-screen items-center justify-center bg-slate-950 text-slate-400">
+          Loading tournament...
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans select-none">
+    <>
+      {splashOverlay}
+      <div className="flex flex-col h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans select-none">
       {/* Top Header Bar */}
       <header className="flex items-center justify-between px-4 sm:px-8 py-3 sm:py-4 bg-slate-900/90 border-b border-slate-800/90 z-20 shrink-0">
         <div className="flex items-center gap-3 sm:gap-4">
@@ -386,6 +400,7 @@ export default function App(): React.JSX.Element {
           <InstallAppModal isOpen={isInstallModalOpen} onClose={() => setIsInstallModalOpen(false)} />
         )}
       </Suspense>
-    </div>
+      </div>
+    </>
   );
 }
