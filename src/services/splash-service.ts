@@ -1,7 +1,7 @@
 // This file manages session-level splash screen visibility and timing constants.
 
 export const SPLASH_SESSION_KEY = 'poker_clock_splash_seen';
-export const SPLASH_DISPLAY_MS = 1800;
+export const SPLASH_DISPLAY_MS = 4000;
 export const SPLASH_FADE_MS = 350;
 
 type StorageReader = Pick<Storage, 'getItem'>;
