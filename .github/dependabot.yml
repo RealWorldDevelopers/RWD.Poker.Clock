@@ -11,12 +11,25 @@ updates:
       prefix: "chore"
       include: "scope"
     groups:
+      vite-ecosystem:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "vite-plugin-pwa"
+          - "@tailwindcss/vite"
+          - "vitest"
       production-dependencies:
         dependency-type: "production"
         update-types: ["minor", "patch"]
       development-dependencies:
         dependency-type: "development"
         update-types: ["minor", "patch"]
+        exclude-patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "vite-plugin-pwa"
+          - "@tailwindcss/vite"
+          - "vitest"
 
   # Keep GitHub Actions workflow versions current
   - package-ecosystem: "github-actions"
