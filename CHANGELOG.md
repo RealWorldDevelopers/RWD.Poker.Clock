@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0](https://github.com/RealWorldDevelopers/RWD.Poker.Clock/compare/v0.2.0...v0.3.0) (2026-12-21)
+
+
+### Features
+
+* add branded splash screen on app launch ([1fe732a](https://github.com/RealWorldDevelopers/RWD.Poker.Clock/commit/1fe732a4038e8de2240f47466e8d64c2fb35d585))
+* add branded splash screen on app launch ([78b7cab](https://github.com/RealWorldDevelopers/RWD.Poker.Clock/commit/78b7cab47d5c23e367d27e2b9d8f79930731d5b2))
+* add install instructions modal and header button for Safari and non-Chromium browsers ([c254288](https://github.com/RealWorldDevelopers/RWD.Poker.Clock/commit/c254288143469293dc46850361c3e153592c86d6))
+* display dynamic app version in copyright notice ([26706f0](https://github.com/RealWorldDevelopers/RWD.Poker.Clock/commit/26706f04b43687a990f2f7b6b57e0ad74811b3fd))
+* display dynamic app version in copyright notice ([e3862d7](https://github.com/RealWorldDevelopers/RWD.Poker.Clock/commit/e3862d773d5f2d3109e075e9e25073b3b7ea118b))
+
+
+### Bug Fixes
+
+* serve webmanifest as application/manifest+json and capture early install prompt ([9872011](https://github.com/RealWorldDevelopers/RWD.Poker.Clock/commit/987201124a4664922fae8751fff1ec40a033cbc2))
+* serve webmanifest as application/manifest+json and capture early install prompt ([53fca56](https://github.com/RealWorldDevelopers/RWD.Poker.Clock/commit/53fca56e777d0297be16fa4aa1ea50cba33478ad))
+
 ## [0.2.0](https://github.com/RealWorldDevelopers/RWD.Poker.Clock/compare/v0.1.0...v0.2.0) (2026-12-16)
 
 
